@@ -53,9 +53,10 @@ function confirmBox(text) {
   return new Promise((resolve) => {
     const d = $("#confirm");
     $("#confirm-text").textContent = text;
-    const done = (v) => { d.close(); resolve(v); };
-    $("#confirm-yes").onclick = () => done(true);
-    $("#confirm-no").onclick = () => done(false);
+    d.returnValue = "";
+    d.addEventListener("close", () => resolve(d.returnValue === "yes"), { once: true });
+    $("#confirm-yes").onclick = () => d.close("yes");
+    $("#confirm-no").onclick = () => d.close();
     d.showModal();
   });
 }
@@ -505,7 +506,7 @@ $("#install-form").addEventListener("submit", async (ev) => {
 // ---- connection info -------------------------------------------------------------------------------------------
 function drawConnect() {
   const base = `${location.protocol}//${location.host}/v1`;
-  const ready = state ? state.instances.filter((i) => i.state === "ready").map((i) => i.served_name) : [];
+  const ready = state ? state.instances.filter((i) => i.state === "ready").flatMap((i) => i.served || []) : [];
   const model = ready[0] || "모델-이름";
   const aliases = state ? Object.entries(state.gateway.aliases || {}) : [];
   const key = state?.gateway.key_required ? "<gateway_key>" : "EMPTY";

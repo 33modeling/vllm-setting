@@ -46,21 +46,30 @@ def gpus():
 
 
 def engine_host(host):
-    return "127.0.0.1" if host in ("", "0.0.0.0", "::", "localhost") else host
+    if host in ("", "0.0.0.0", "localhost"):
+        return "127.0.0.1"
+    if host == "::":
+        return "[::1]"
+    return f"[{host}]" if ":" in host and not host.startswith("[") else host
 
 
 async def models(client, host, port):
     """Served model ids, or None if the engine does not answer yet."""
     try:
         r = await client.get(f"http://{engine_host(host)}:{port}/v1/models", timeout=3)
-    except httpx.HTTPError:
+    except (httpx.HTTPError, httpx.InvalidURL):
         return None
     if r.status_code != 200:
         return None
     try:
-        return [m.get("id") for m in r.json().get("data", [])]
-    except (ValueError, AttributeError):
-        return []
+        data = r.json()
+    except ValueError:
+        return None
+    entries = data.get("data") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        return None
+    ids = [m["id"] for m in entries if isinstance(m, dict) and isinstance(m.get("id"), str) and m["id"]]
+    return ids or None
 
 
 def port_in_use(port):

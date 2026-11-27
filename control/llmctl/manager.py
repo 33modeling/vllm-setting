@@ -37,9 +37,13 @@ class Manager:
 
     def _run_record(self, name):
         try:
-            return json.loads(self._state_file(name).read_text())
+            record = json.loads(self._state_file(name).read_text())
+            return record if isinstance(record, dict) else {}
         except (OSError, ValueError):
             return {}
+
+    def _running_settings(self, name, inst):
+        return self._run_record(name).get("effective") or I.effective(inst, self.scripts[inst.script])
 
     def log_path(self, name):
         return self.cfg.logs_dir / f"{name}.log"
@@ -63,12 +67,12 @@ class Manager:
         inst = self.instances[name]
         eff = I.effective(inst, self.scripts[inst.script])
         problems = []
-        if eff["port"] is None:
-            problems.append(("error", "포트 값을 숫자로 정해야 합니다"))
+        if eff["port"] is None or not 1 <= eff["port"] <= 65535:
+            problems.append(("error", "포트는 1~65535 사이여야 합니다"))
         for other, oi in self.instances.items():
-            if other == name or not self.live.get(other, {}).get("running"):
+            if other == name or not (self.live.get(other, {}).get("running") or other in self.busy):
                 continue
-            oe = I.effective(oi, self.scripts[oi.script])
+            oe = self._running_settings(other, oi)
             if oe["port"] == eff["port"]:
                 problems.append(("error", f"포트 {eff['port']}를 '{other}'가 쓰고 있습니다"))
             if oe["served_name"] and oe["served_name"] == eff["served_name"]:
@@ -102,6 +106,7 @@ class Manager:
         with open(log, "a") as f:
             f.write(f"\n===== llmctl: start {name} ({inst.script}) {time.strftime('%Y-%m-%d %H:%M:%S')} =====\n")
         self._state_file(name).write_text(json.dumps({"started": time.time(), "hash": I.spec_hash(inst, inst.script),
+                                                      "effective": I.effective(inst, script),
                                                       "log_offset": log.stat().st_size}))
         self.busy[name] = "starting"
         try:
@@ -112,6 +117,8 @@ class Manager:
         self.live[name] = {"running": True, "state": "starting", "since": time.time(), "fails": 0}
 
     async def stop(self, name):
+        if name in self.busy:
+            raise ValueError("다른 동작이 진행 중입니다")
         self.busy[name] = "stopping"
         try:
             await asyncio.to_thread(self.sup.stop, name)
@@ -123,13 +130,22 @@ class Manager:
             f.write(f"===== llmctl: stopped {time.strftime('%Y-%m-%d %H:%M:%S')} =====\n")
 
     async def restart(self, name, force=False):
-        # It was already running alongside the others, so only hard conflicts (ports) stop a restart, and they are
-        # checked before stopping so a refused restart never leaves the instance down.
-        errors = [m for level, m in self.conflicts(name, own_port_free=False) if level == "error"]
-        if errors:
-            raise ValueError(" / ".join(errors))
+        if name in self.busy:
+            raise ValueError("다른 동작이 진행 중입니다")
+        if not self.live.get(name, {}).get("running"):
+            await self.start(name, force=force)
+            return
+        inst = self.instances[name]
+        desired = I.effective(inst, self.scripts[inst.script])
+        current = self._running_settings(name, inst)
+        # A running instance can retain its existing GPU allocation on restart.
+        allow_shared = force or set(desired["gpus"]) <= set(current["gpus"])
+        problems = self.conflicts(name, own_port_free=desired["port"] != current["port"])
+        blocking = [m for level, m in problems if level == "error" or not allow_shared]
+        if blocking:
+            raise ValueError(" / ".join(blocking))
         await self.stop(name)
-        await self.start(name, force=True)
+        await self.start(name, force=allow_shared)
 
     async def autostart(self):
         await self.refresh()
@@ -167,8 +183,14 @@ class Manager:
                 else:
                     orphans.append({**p, "gpu": g["index"], "cmd": _cmdline(p["pid"])})
         self.orphans = orphans
-        for name, inst in self.instances.items():
+        for name in list(self.instances):
+            if name in self.busy:
+                continue
+            previous = self.live.get(name)
             st = await asyncio.to_thread(self.sup.status, name)
+            inst = self.instances.get(name)
+            if inst is None or name in self.busy or self.live.get(name) is not previous:
+                continue
             rt = self.live.setdefault(name, {"running": False, "state": "stopped"})
             rt["gpu_mem"] = mem.get(name, 0)
             rt["pids"] = sorted(pid for pid, owner in pid_map.items() if owner == name)
@@ -186,10 +208,16 @@ class Manager:
                 continue
             if not rt.get("running"):
                 rec = self._run_record(name)
+                # Records from before effective settings were tracked can be upgraded if the definition still matches.
+                if rec.get("hash") and "effective" not in rec and rec["hash"] == I.spec_hash(inst, inst.script):
+                    rec["effective"] = I.effective(inst, self.scripts[inst.script])
+                    self._state_file(name).write_text(json.dumps(rec))
                 rt.update(running=True, state="starting", since=rec.get("started", time.time()), fails=0,
                           error_tail=None, code=None)
-            eff = I.effective(inst, self.scripts[inst.script])
+            eff = self._running_settings(name, inst)
             served = await probe.models(self.client, eff["host"], eff["port"]) if eff["port"] else None
+            if self.live.get(name) is not rt or name in self.busy or name not in self.instances:
+                continue
             if served is not None:
                 if rt["state"] != "ready":
                     rt["ready_since"] = time.time()
@@ -216,7 +244,11 @@ class Manager:
         if self.cfg.aliases.get("default"):
             return self.cfg.aliases["default"]
         inst = self.instances.get(self.cfg.base_instance)
-        return I.effective(inst, self.scripts[inst.script])["served_name"] if inst else ""
+        if not inst:
+            return ""
+        if self.live.get(inst.name, {}).get("running"):
+            return self._running_settings(inst.name, inst)["served_name"]
+        return I.effective(inst, self.scripts[inst.script])["served_name"]
 
     def free_port(self, start=8001):
         used = {I.effective(i, self.scripts[i.script])["port"] for i in self.instances.values()}
@@ -226,29 +258,35 @@ class Manager:
         return port
 
     def route(self, model):
+        if not isinstance(model, str):
+            return None, None, model
         if not model or (model == "default" and "default" not in self.cfg.aliases):
             model = self.default_model()
         model = self.cfg.aliases.get(model, model)
         for name, inst in self.instances.items():
             rt = self.live.get(name, {})
-            if rt.get("state") != "ready":
+            if rt.get("state") != "ready" or name in self.busy:
                 continue
-            eff = I.effective(inst, self.scripts[inst.script])
-            if model in (rt.get("served") or []) or model == eff["served_name"] or model == name:
+            eff = self._running_settings(name, inst)
+            served = rt.get("served") or []
+            if model in served:
                 return name, eff, model
+            if model in (name, eff["served_name"]) and served:
+                return name, eff, served[0]
         return None, None, model
 
     def ready_models(self):
         out = []
-        for name, inst in self.instances.items():
+        for name in self.instances:
             rt = self.live.get(name, {})
-            if rt.get("state") == "ready":
-                for m in rt.get("served") or [I.effective(inst, self.scripts[inst.script])["served_name"]]:
+            if rt.get("state") == "ready" and name not in self.busy:
+                for m in rt.get("served") or []:
                     out.append({"id": m, "object": "model", "owned_by": f"llmctl:{name}"})
         aliases = dict(self.cfg.aliases)
         aliases.setdefault("default", self.default_model())
-        for alias, target in aliases.items():
-            if any(m["id"] == target for m in out):
+        for alias in aliases:
+            _, _, target = self.route(alias)
+            if target and target != alias and any(m["id"] == target for m in out):
                 out.append({"id": alias, "object": "model", "owned_by": f"llmctl:alias->{target}"})
         return out
 

@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared preflight checks for targets/vllm-serve.sh and targets/sglang-serve.sh.
 # Each check prints what is wrong and how to fix it, then exits 1. Source this file; it defines functions only.
 

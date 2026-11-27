@@ -40,19 +40,21 @@ class Instance:
 
 
 def validate(name, data, scripts):
-    if not NAME.match(name or ""):
+    if not NAME.fullmatch(name or ""):
         raise Invalid("이름은 영어 소문자, 숫자, . _ - 로 48자 이내여야 합니다")
     if not isinstance(data, dict):
         raise Invalid("인스턴스 내용이 올바른 YAML 사전이 아닙니다")
     script = data.get("script")
-    if script not in scripts:
+    if not isinstance(script, str) or script not in scripts:
         raise Invalid(f"스크립트 '{script}'는 이 저장소의 타깃 스크립트가 아닙니다")
-    env = data.get("env") or {}
+    env = data.get("env")
+    if env is None:
+        env = {}
     if not isinstance(env, dict):
         raise Invalid("env는 이름: 값 목록이어야 합니다")
     clean = {}
     for k, v in env.items():
-        if not ENV_NAME.match(str(k)):
+        if not ENV_NAME.fullmatch(str(k)):
             raise Invalid(f"환경 변수 이름 '{k}'가 올바르지 않습니다")
         if k in RESERVED_ENV:
             raise Invalid(f"{k}는 관리판이 정하는 값이라 적을 수 없습니다")
@@ -123,12 +125,12 @@ def effective(inst, script):
         if not k:
             return fallback
         return inst.env.get(k.var, k.default)
-    port = value("PORT")
+    port = re.fullmatch(r"0*([0-9]{1,5})", str(value("PORT")))
     gpus = value("CUDA_VISIBLE_DEVICES", inst.env.get("CUDA_VISIBLE_DEVICES", ""))
     if value("N_GPU_LAYERS") == "0":
         gpus = ""
     return {
-        "port": int(port) if str(port).isdigit() else None,
+        "port": int(port[1]) if port else None,
         "host": value("HOST", "127.0.0.1"),
         "served_name": value("SERVED_MODEL_NAME") or Path(str(value("MODEL") or "")).name,
         "model": value("MODEL") or value("MODEL_PATH"),

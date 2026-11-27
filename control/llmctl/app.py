@@ -2,9 +2,9 @@
 import asyncio
 import contextlib
 import json
-import re
 import secrets
 import time
+from pathlib import Path
 
 import httpx
 import yaml
@@ -18,6 +18,15 @@ from .manager import Manager
 HOP = {"connection", "keep-alive", "transfer-encoding", "content-length", "content-encoding", "host"}
 
 
+def model_key(value):
+    if value.startswith(("/", "~/", "./", "../")):
+        try:
+            return str((settings.REPO / Path(value).expanduser()).resolve())
+        except (OSError, RuntimeError):
+            pass
+    return value
+
+
 def create(cfg=None):
     cfg = cfg or settings.load()
     mgr = Manager(cfg)
@@ -27,9 +36,14 @@ def create(cfg=None):
     async def lifespan(app):
         await mgr.autostart()
         task = asyncio.create_task(mgr.loop())
-        yield
-        task.cancel()
-        await mgr.client.aclose()
+        try:
+            yield
+        finally:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+            await mgr.client.aclose()
+            await upstream.aclose()
 
     app = FastAPI(title="llmctl", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.mgr, app.state.cfg = mgr, cfg
@@ -68,11 +82,13 @@ def create(cfg=None):
 
     @app.put("/api/instances/{name}", dependencies=[Depends(auth)])
     async def put_instance(name: str, request: Request):
-        body = await request.json()
         try:
+            body = await request.json()
+            if not isinstance(body, dict):
+                fail("인스턴스 입력은 JSON 객체여야 합니다")
             data = yaml.safe_load(body["yaml"]) if "yaml" in body else body.get("data")
             inst = I.validate(name, data, mgr.scripts)
-        except (I.Invalid, yaml.YAMLError, KeyError) as exc:
+        except (ValueError, yaml.YAMLError, AttributeError) as exc:
             fail(exc)
         if body.get("create") and mgr.store.raw(name) is not None:
             fail("같은 이름의 인스턴스가 이미 있습니다")
@@ -93,7 +109,7 @@ def create(cfg=None):
     @app.delete("/api/instances/{name}", dependencies=[Depends(auth)])
     async def delete_instance(name: str):
         need(name)
-        if mgr.live.get(name, {}).get("running"):
+        if mgr.live.get(name, {}).get("running") or name in mgr.busy:
             fail("실행 중인 인스턴스는 먼저 꺼야 지울 수 있습니다")
         mgr.store.delete(name)
         mgr.reload()
@@ -149,7 +165,7 @@ def create(cfg=None):
     def classify(item, base, base_arch):
         if item["kind"] == "gguf":
             return "gguf"
-        if base and (item["value"] == base["model"] or item["id"] == base["model"]):
+        if base and (model_key(item["value"]) == model_key(base["model"]) or item["id"] == base["model"]):
             return "base-model"
         if base_arch and item["architectures"] == base_arch:
             return "variant"
@@ -159,13 +175,14 @@ def create(cfg=None):
     async def model_list():
         items = await asyncio.to_thread(M.scan, cfg.model_dirs)
         base = base_info()
+        base_key = model_key(base["model"]) if base else None
         base_arch = next((i["architectures"] for i in items if base and i["kind"] == "hf"
-                          and (i["value"] == base["model"] or i["id"] == base["model"])), None)
+                          and (model_key(i["value"]) == base_key or i["id"] == base["model"])), None)
         users = {}
         for n, inst in mgr.instances.items():
-            users.setdefault(I.effective(inst, mgr.scripts[inst.script])["model"], []).append(n)
-        out = [{**i, "family": classify(i, base, base_arch), "instances": users.get(i["value"], []) + (
-            users.get(i["id"], []) if i["id"] != i["value"] else [])} for i in items]
+            users.setdefault(model_key(I.effective(inst, mgr.scripts[inst.script])["model"]), []).append(n)
+        out = [{**i, "family": classify(i, base, base_arch), "instances": list(dict.fromkeys(
+            users.get(model_key(i["value"]), []) + users.get(i["id"], [])))} for i in items]
         order = {"base-model": 0, "variant": 1, "other": 2, "gguf": 3}
         out.sort(key=lambda i: (order[i["family"]], i["id"].lower()))
         return {"base": base, "base_architectures": base_arch, "hub": str(M.hf_hub()),
@@ -200,7 +217,7 @@ def create(cfg=None):
         s = mgr.scripts[script]
         env[s.var_for("SERVED_MODEL_NAME")] = served
         env[s.var_for("PORT")] = str(mgr.free_port())
-        name = re.sub(r"[^a-z0-9._-]", "-", served)[:40].strip("-.") or "model"
+        name = served[:40].strip("-._") or "model"
         stem, n = name, 2
         while name in mgr.instances or mgr.store.raw(name) is not None:
             name, n = f"{stem}-{n}", n + 1
