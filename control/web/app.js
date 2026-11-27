@@ -442,7 +442,7 @@ async function loadModels() {
       const tooBig = vram && m.size > vram * 0.95;
       box.append(el("div", { class: "card inst" },
         el("div", { class: "inst-head" }, el("span", { class: "inst-name", text: m.id }),
-          tooBig ? el("span", { class: "badge", text: `가중치 ${size(m.size)}가 GPU 메모리 합계 ${size(vram)}보다 커서 이 서버에 올라가지 않습니다` }) : null,
+          tooBig ? el("span", { class: "badge", text: `가중치 ${size(m.size)}가 전체 GPU 메모리 ${size(vram)}에 들어가지 않습니다` }) : null,
           m.instances.length ? el("span", { class: "muted small", text: `쓰는 인스턴스: ${m.instances.join(", ")}` }) : null),
         el("div", { class: "facts" }, facts.map(([k, v]) => el("span", {}, `${k} `, el("b", { text: String(v) })))),
         el("div", { class: "actions" }, el("button", { class: "primary", onclick: async () => {

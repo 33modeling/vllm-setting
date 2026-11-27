@@ -78,7 +78,7 @@ autostart: false
 | GGUF | `.gguf` 파일 | llama.cpp 스크립트 |
 
 - 서빙 이름은 모델 이름에서 만들고(`someone/Qwen3.8-27B-Coder-AWQ` → `qwen3.8-27b-coder-awq`), 포트는 8001부터 비어 있는 번호를 고릅니다. 만든 인스턴스는 꺼진 상태라 확인한 뒤 시작합니다.
-- 가중치 크기가 GPU 메모리 합계보다 크면 목록에 "이 서버에 올라가지 않습니다"가 붙습니다.
+- 가중치가 전체 GPU 메모리에 들어가지 않으면 모델 목록에 표시합니다. CPU 실행의 메모리 여유는 시스템 RAM을 기준으로 확인합니다.
 - 서빙 이름이 같은 인스턴스 둘은 함께 켤 수 없습니다(게이트웨이가 구분하지 못하므로).
 - 새 구조의 모델이 자주 쓰이게 되면, 그 구조에 맞춘 타깃 스크립트를 `targets/`에 추가하고 그 스크립트로 인스턴스를 만들면 됩니다. 관리판 코드는 바꿀 필요가 없습니다.
 
@@ -162,6 +162,11 @@ control/llmctl status       # 터미널에서 상태 보기 (start/stop/restart/
 - 백업할 것: `control/instances/`와 `control/config.yaml`. 나머지는 저장소와 엔진 환경에서 다시 만들 수 있습니다.
 - 새 모델 추가 순서: 엔진 환경 확인 → "인스턴스 만들기"에서 스크립트 고르기(대개 `vllm-serve.sh` 또는 기존 타깃) → 모델·포트·GPU 입력 → 시작 → "시험 대화"로 확인.
 - 새 엔진 버전 시험 순서: "엔진 환경"에서 설치 → 인스턴스 복제 → 복제본의 엔진 경로만 바꿔 다른 포트로 시작 → 비교 후 정리.
+
+### Inkling 2 Mini CPU 설정
+
+[인스턴스 예시](../control/examples/inkling-2-mini.yaml)는 [IQ4_NL GGUF](https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF)와 [llama.cpp v1.1.0 CPU 빌드(b12774)](https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0)를 사용합니다. 가중치와 실행 파일을 예시에 적힌 위치에 두거나 해당 경로를 바꾸면 됩니다.
+`LLAMA_N_GPU_LAYERS=0`이면 RAM에 모델을 올리고 CPU로 실행합니다. `LLAMA_THREADS`로 추론 스레드 수를 정할 수 있습니다. 예시는 텍스트 입력, 4,096토큰 문맥, 스레드 8개로 등록합니다.
 
 ## 시험
 

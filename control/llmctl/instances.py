@@ -125,6 +125,8 @@ def effective(inst, script):
         return inst.env.get(k.var, k.default)
     port = value("PORT")
     gpus = value("CUDA_VISIBLE_DEVICES", inst.env.get("CUDA_VISIBLE_DEVICES", ""))
+    if value("N_GPU_LAYERS") == "0":
+        gpus = ""
     return {
         "port": int(port) if str(port).isdigit() else None,
         "host": value("HOST", "127.0.0.1"),

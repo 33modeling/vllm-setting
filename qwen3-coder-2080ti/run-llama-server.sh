@@ -34,6 +34,10 @@ HOST="${HOST:-127.0.0.1}"
 PORT="${LLAMA_PORT:-8080}"
 SERVED_MODEL_NAME="${SERVED_MODEL_NAME:-qwen3-coder-30b-a3b}"
 CTX_SIZE="${LLAMA_CTX_SIZE:-16384}"
+# GPU에 올릴 레이어 수. 0이면 CPU에서만 실행합니다.
+N_GPU_LAYERS="${LLAMA_N_GPU_LAYERS:-all}"
+# 추론 스레드 수. 0이면 llama.cpp 기본값을 사용합니다.
+THREADS="${LLAMA_THREADS:-0}"
 TENSOR_SPLIT="${LLAMA_TENSOR_SPLIT:-1,1}"
 CACHE_TYPE_K="${LLAMA_CACHE_TYPE_K:-q8_0}"
 CACHE_TYPE_V="${LLAMA_CACHE_TYPE_V:-q8_0}"
@@ -53,25 +57,48 @@ if [[ ! -s "$MODEL_PATH" ]]; then
   exit 1
 fi
 
-if ! command -v nvidia-smi >/dev/null 2>&1; then
-  echo "ERROR: nvidia-smi not found — no NVIDIA driver on this machine?" >&2
-  echo "       This config targets 2x RTX 2080 Ti; is this the right machine?" >&2
+if [[ "$N_GPU_LAYERS" != all && ! "$N_GPU_LAYERS" =~ ^(0|[1-9][0-9]*)$ ]]; then
+  echo "ERROR: LLAMA_N_GPU_LAYERS must be 'all' or a nonnegative integer." >&2
   exit 1
 fi
-gpu_count="$(nvidia-smi --list-gpus 2>/dev/null | wc -l)"
-IFS=',' read -ra requested_gpus <<< "$CUDA_VISIBLE_DEVICES"
-if (( gpu_count < ${#requested_gpus[@]} )); then
-  echo "ERROR: not enough GPUs: found $gpu_count, need ${#requested_gpus[@]} (CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES)." >&2
-  echo "       This config targets 2x RTX 2080 Ti — is this the right machine?" >&2
+
+if [[ ! "$THREADS" =~ ^(0|[1-9][0-9]*)$ ]]; then
+  echo "ERROR: LLAMA_THREADS must be a nonnegative integer." >&2
   exit 1
 fi
-for gpu_idx in "${requested_gpus[@]}"; do
-  if ! [[ "$gpu_idx" =~ ^[0-9]+$ ]] || (( gpu_idx >= gpu_count )); then
-    echo "ERROR: CUDA_VISIBLE_DEVICES contains '$gpu_idx' but this machine only has GPU indexes 0..$((gpu_count - 1))." >&2
-    echo "       Fix CUDA_VISIBLE_DEVICES in .env (list GPUs with: nvidia-smi -L)." >&2
+
+gpu_args=()
+compute="CPU"
+if [[ "$N_GPU_LAYERS" == 0 ]]; then
+  export CUDA_VISIBLE_DEVICES=""
+else
+  if ! command -v nvidia-smi >/dev/null 2>&1; then
+    echo "ERROR: nvidia-smi not found — no NVIDIA driver on this machine?" >&2
+    echo "       This config targets 2x RTX 2080 Ti; is this the right machine?" >&2
     exit 1
   fi
-done
+  gpu_count="$(nvidia-smi --list-gpus 2>/dev/null | wc -l)"
+  IFS=',' read -ra requested_gpus <<< "$CUDA_VISIBLE_DEVICES"
+  if (( gpu_count < ${#requested_gpus[@]} )); then
+    echo "ERROR: not enough GPUs: found $gpu_count, need ${#requested_gpus[@]} (CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES)." >&2
+    echo "       This config targets 2x RTX 2080 Ti — is this the right machine?" >&2
+    exit 1
+  fi
+  for gpu_idx in "${requested_gpus[@]}"; do
+    if ! [[ "$gpu_idx" =~ ^[0-9]+$ ]] || (( gpu_idx >= gpu_count )); then
+      echo "ERROR: CUDA_VISIBLE_DEVICES contains '$gpu_idx' but this machine only has GPU indexes 0..$((gpu_count - 1))." >&2
+      echo "       Fix CUDA_VISIBLE_DEVICES in .env (list GPUs with: nvidia-smi -L)." >&2
+      exit 1
+    fi
+  done
+  gpu_args=(--split-mode layer --tensor-split "$TENSOR_SPLIT")
+  compute="CUDA $CUDA_VISIBLE_DEVICES (tensor split $TENSOR_SPLIT)"
+fi
+
+thread_args=()
+if [[ "$THREADS" != 0 ]]; then
+  thread_args=(--threads "$THREADS")
+fi
 
 if ss -tln 2>/dev/null | awk '{print $4}' | grep -q ":$PORT\$"; then
   echo "ERROR: port $PORT is already in use — is another server running?" >&2
@@ -85,9 +112,9 @@ args=(
   --host "$HOST"
   --port "$PORT"
   --ctx-size "$CTX_SIZE"
-  --n-gpu-layers all
-  --split-mode layer
-  --tensor-split "$TENSOR_SPLIT"
+  --n-gpu-layers "$N_GPU_LAYERS"
+  "${gpu_args[@]}"
+  "${thread_args[@]}"
   --cache-type-k "$CACHE_TYPE_K"
   --cache-type-v "$CACHE_TYPE_V"
   --flash-attn auto
@@ -103,9 +130,8 @@ cat <<EOF
 Starting llama.cpp
   model:        $MODEL_PATH
   api:          http://$HOST:$PORT/v1
-  cuda devices: $CUDA_VISIBLE_DEVICES
+  compute:      $compute
   context:      $CTX_SIZE
-  split:        $TENSOR_SPLIT
   KV cache:     $CACHE_TYPE_K / $CACHE_TYPE_V
 EOF
 
