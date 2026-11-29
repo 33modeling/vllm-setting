@@ -329,3 +329,65 @@ advisor는 용량 기반 사전 의사결정만 맡는다. `fit`은 설치된 �
   ```
 - **새 에이전트 연동 추가** — `install-*-config.sh` 패턴을 따른다: `.env` 로드 → `<AGENT>_MODEL`/`<AGENT>_BASE_URL`/`<AGENT>_CONFIG` 오버라이드 → 백업 → 자기 소유 항목만 갱신 → 사용법 출력.
 - **Qwen3.8용 systemd 유닛** — 현재 없다. `systemd/vllm-qwen36.service.in`을 복사해 `ExecStart` 경로와 `ExecStop`의 `PID_FILE` 전달을 바꾸면 된다(`43d6a49` 이후 환경 변수가 설정 파일을 이기므로 `PID_FILE`을 `Environment=`로 넘기면 된다).
+
+## 구현 구조와 검증 경로
+
+vllm-setting
+
+
+### 실행과 구성
+
+`control/llmctl/__main__.py`, `control/llmctl/app.py`, `control/llmctl/cli.py`, `control/web/app.js`, `control/web/index.html`, `benchmark-smoke.sh`, `health-check.sh`, `install-codex-config.sh`
+
+### 모듈 연결
+
+| 호출 또는 재노출 모듈 | 참조하는 로컬 모듈 |
+|---|---|
+| `control/llmctl/__main__.py` | `control/llmctl/app.py` |
+| `control/llmctl/app.py` | `control/llmctl/manager.py` |
+
+### 코드에서 찾을 수 있는 동작
+
+| 구현 위치 | 함수 또는 타입 |
+|---|---|
+| `control/llmctl/app.py` | `model_key`, `create`, `lifespan`, `auth`, `need` |
+| `control/llmctl/cli.py` | `measurement`, `main` |
+| `control/web/app.js` | `api`, `toast`, `confirmBox`, `showLogin`, `meter` |
+
+### 브라우저 상태
+
+- `control/web/app.js`에서 `getItem`, `removeItem`, `setItem` 연산을 사용합니다.
+
+### 변경 검증
+
+관련 검사는 `control/tests/fake-target.sh`, `control/tests/fake_engine.py`, `control/tests/test_e2e.py`, `control/tests/test_envs.py`, `control/tests/test_llama_target.py`, `control/tests/test_offline.py`에서 확인할 수 있습니다.
+
+### 관련 프로젝트 문서
+
+`docs/agents.md`, `docs/design.md`
+
+### 요청과 상태 변경
+
+- `control/llmctl/app.py` — 등록하는 HTTP 경로에는 `GET /api/state`, `GET /api/scripts`, `POST /api/yaml`, `GET /api/models`, `POST /api/models/instance`, `GET /api/envs`가 있습니다.
+- `control/web/app.js` — 처리하는 이벤트는 `close`, `submit`, `click`, `input`, `change`입니다. 상태 접근에는 `localStorage.getItem`, `localStorage.setItem`, `localStorage.removeItem`을 사용합니다.
+
+### 적용 문서
+
+- `docs/ARCHITECTURE.md` (331행)
+- `docs/agents.md` (173행)
+
+### 구성요소 간 처리 흐름
+
+- `control/llmctl/app.py:30` · `create` → {`need`, `base_info`, `fail`, `model_key`}
+- `control/llmctl/manager.py:172` · `refresh` → {`_cmdline`}
+- `control/llmctl/cli.py:17` · `main` → {`measurement`}
+- `control/web/app.js:34` · `api` → {`showLogin`} / 호출 경계 `fetch`, `r.json`
+
+### 테스트로 고정한 동작
+
+- test_lifecycle_gateway_and_cleanup (`control/tests/test_e2e.py`)
+- test_failures_are_shown (`control/tests/test_e2e.py`)
+- test_listing_finds_engine_and_bins (`control/tests/test_envs.py`)
+- test_llama_target_preserves_gpu_default_and_supports_cpu (`control/tests/test_llama_target.py`)
+
+검토 기준 커밋은 `e876da31193428986b5983d53b3e4bb6ce834816`입니다.
