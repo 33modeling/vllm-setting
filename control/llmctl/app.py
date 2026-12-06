@@ -1,6 +1,7 @@
 """HTTP: the management API under /api (token), the OpenAI-compatible gateway under /v1, and the web page."""
 import asyncio
 import contextlib
+import fnmatch
 import json
 import secrets
 import time
@@ -48,6 +49,35 @@ def create(cfg=None):
     app = FastAPI(title="llmctl", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.mgr, app.state.cfg = mgr, cfg
     upstream = httpx.AsyncClient(timeout=httpx.Timeout(600, connect=5))
+
+    # Browser access to /v1 only: listed origins get CORS (and Private/Local Network Access) headers.
+    def allowed_origin(origin):
+        return bool(origin) and any(fnmatch.fnmatchcase(origin, pat) for pat in cfg.cors_origins or [])
+
+    @app.middleware("http")
+    async def gateway_cors(request: Request, call_next):
+        if not request.url.path.startswith("/v1"):
+            return await call_next(request)
+        origin = request.headers.get("origin", "")
+        ok = allowed_origin(origin)
+        if request.method == "OPTIONS" and request.headers.get("access-control-request-method"):
+            if not ok:
+                return Response(status_code=403)
+            resp = Response(status_code=204)
+            resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+            resp.headers["Access-Control-Allow-Headers"] = request.headers.get(
+                "access-control-request-headers", "authorization, content-type")
+            resp.headers["Access-Control-Max-Age"] = "600"
+            if request.headers.get("access-control-request-private-network") == "true":
+                resp.headers["Access-Control-Allow-Private-Network"] = "true"
+        else:
+            resp = await call_next(request)
+            for key in [k for k in resp.headers if k.lower().startswith("access-control-")]:
+                del resp.headers[key]
+        if ok:
+            resp.headers["Access-Control-Allow-Origin"] = origin
+            resp.headers["Vary"] = "Origin"
+        return resp
 
     def auth(request: Request):
         got = request.headers.get("authorization", "").removeprefix("Bearer ").strip()

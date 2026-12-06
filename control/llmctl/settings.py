@@ -37,6 +37,12 @@ class Config:
     base_instance: str = "qwen38-fp8"
     # Folders with local models (HF-format directories or .gguf files) besides the HuggingFace cache.
     model_dirs: list = field(default_factory=lambda: ["~/models"])
+    # Web pages allowed to call the /v1 gateway from a browser (fnmatch patterns on the Origin header).
+    # The 33modeling creative apps (storyboard, storybook, image) call it directly from the page.
+    cors_origins: list = field(default_factory=lambda: [
+        "https://33modeling.pages.dev", "https://*.33modeling.pages.dev",
+        "http://localhost", "http://localhost:*", "http://127.0.0.1", "http://127.0.0.1:*",
+        "http://10.*", "http://192.168.*", "http://172.*", "http://100.*"])
 
     @property
     def instances_dir(self):
@@ -62,7 +68,7 @@ def load(home=None, create=True):
     if cfg.path.exists():
         data = yaml.safe_load(cfg.path.read_text()) or {}
     for key in ("listen", "port", "token", "gateway_key", "aliases", "scripts", "supervisor", "pass_env",
-                "stop_timeout", "poll_seconds", "base_instance", "model_dirs"):
+                "stop_timeout", "poll_seconds", "base_instance", "model_dirs", "cors_origins"):
         if key in data and data[key] is not None:
             setattr(cfg, key, data[key])
     if data.get("envs_dir"):

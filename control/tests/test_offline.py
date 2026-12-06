@@ -156,3 +156,34 @@ def test_running_model_uses_launch_settings_until_restart(tmp_path, monkeypatch)
             assert (await client.get("/v1/models")).json()["data"] == []
 
     asyncio.run(exercise())
+
+
+def test_gateway_allows_listed_browser_origins(tmp_path, monkeypatch):
+    monkeypatch.setattr(probe, "gpus", lambda: [])
+    monkeypatch.setattr(supervisor, "instance_pids", lambda: {})
+    cfg = settings.load(home=tmp_path / "control", create=False)
+    cfg.token, cfg.supervisor = "test-token", "local"
+    app = create(cfg)
+
+    async def exercise():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            pre = await client.options("/v1/chat/completions", headers={
+                "Origin": "https://33modeling.pages.dev", "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,authorization",
+                "Access-Control-Request-Private-Network": "true"})
+            assert pre.status_code == 204
+            assert pre.headers["access-control-allow-origin"] == "https://33modeling.pages.dev"
+            assert pre.headers["access-control-allow-private-network"] == "true"
+            assert "POST" in pre.headers["access-control-allow-methods"]
+            got = await client.get("/v1/models", headers={"Origin": "http://192.168.0.5:4173"})
+            assert got.status_code == 200 and got.headers["access-control-allow-origin"] == "http://192.168.0.5:4173"
+            bad = await client.options("/v1/models", headers={"Origin": "https://evil.example",
+                                                              "Access-Control-Request-Method": "GET"})
+            assert bad.status_code == 403 and "access-control-allow-origin" not in bad.headers
+            plain = await client.get("/v1/models", headers={"Origin": "https://evil.example"})
+            assert "access-control-allow-origin" not in plain.headers
+            api = await client.get("/api/state", headers={"Origin": "https://33modeling.pages.dev",
+                                                         "Authorization": "Bearer test-token"})
+            assert "access-control-allow-origin" not in api.headers
+
+    asyncio.run(exercise())
