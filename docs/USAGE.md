@@ -562,3 +562,13 @@ curl -fsS http://127.0.0.1:8000/v1/models | jq -r '.data[].id'
 ```
 
 `./targets/*.sh`는 vLLM이 설치돼 있으면 실제로 서버를 띄우므로, 확인 목적이라면 vLLM이 없는 상태이거나 `VLLM_BIN=/bin/false`처럼 무해한 값을 줄 때만 안전하다.
+
+## GPU 프로필 추천 스크립트 점검
+
+저장소 루트에서 Bash와 `jq`로 실행합니다. 테스트가 모의 GPU 정보로 VRAM·컴퓨트 능력에 따른 프로필 추천과 실행 가능 판정을 확인합니다.
+
+```sh
+bash tests/recommend-settings-test.sh
+```
+
+실제 모델 로딩과 응답은 위의 `health-check.sh`와 `benchmark-smoke.sh` 절차를 따릅니다.
