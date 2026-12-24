@@ -4,6 +4,40 @@
 
 로컬 GPU에서 Qwen 계열 LLM을 OpenAI 호환 API로 서빙하고, Codex CLI·Claude Code 같은 코딩 에이전트를 연결하기 위한 셸 스크립트 + 환경 프로필 모음입니다.
 
+<!-- code-structure:begin -->
+## 코드 구조
+
+![vllm-setting · 코드 구조](./docs/code-structure.svg)
+
+[원본 SVG](./docs/code-structure.svg) · [분석 기준 `0874afd7bb`](https://github.com/33modeling/vllm-setting/tree/0874afd7bb843a019aeb110830fb19dc84d77de1)
+
+<details>
+<summary>그림에 표시한 경로와 근거</summary>
+
+- [`control/llmctl/app.py`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py)
+  - [L16](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L16) 가져옴 → [`control/llmctl/envs.py`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/envs.py)
+  - [L16](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L16) 가져옴 → [`control/llmctl/instances.py`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/instances.py)
+  - [L17](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L17) 가져옴 → [`control/llmctl/manager.py`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/manager.py)
+- [`control/llmctl/__main__.py`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/__main__.py)
+  - [L1](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/__main__.py#L1) 가져옴 → [`control/llmctl/app.py`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py)
+- [`control/llmctl/cli.py`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/cli.py)
+  - [L7](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/cli.py#L7) 가져옴 → [`control/llmctl/settings.py`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/settings.py)
+- [`control/llmctl/app.py:205`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L205) · [`model_list`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L205)
+  - [L207](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L207) 호출식 → [`base_info`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L188)
+  - [L208](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L208) 호출식 → [`model_key`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L22)
+  - [L214](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L214) 호출식 → [`classify`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py#L195)
+
+같이 읽을 테스트
+
+- [`control/tests/test_offline.py:8`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/tests/test_offline.py#L8) → [`control/llmctl/app.py`](https://github.com/33modeling/vllm-setting/blob/0874afd7bb843a019aeb110830fb19dc84d77de1/control/llmctl/app.py)
+
+[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [docs/CODE.md](./docs/CODE.md)
+
+표시한 버전에서 확인한 경로만 발췌했습니다. 실행 순서와 조건별 분기는 해당 줄에서 확인하세요.
+
+</details>
+<!-- code-structure:end -->
+
 ## 서빙 타깃
 
 하드웨어 구성 하나가 `targets/` 아래 실행 스크립트 하나에 대응합니다. 설정값과 실행법은 **[docs/targets.md](docs/targets.md)** 에 타깃별로 정리돼 있습니다.
