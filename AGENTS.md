@@ -41,3 +41,23 @@ python3 -m py_compile control/llmctl/cli.py
 2. 커밋하고 push한 뒤 `git ls-remote origin HEAD`가 내 커밋과 같은지 확인했다.
 3. 보고에 바뀐 점, 실행한 명령과 결과, 하지 못한 확인을 적었다.
 <!-- repo-navigation:end -->
+
+<!-- local-model:begin -->
+## 로컬 모델에 맡겨 볼 일
+
+새 PC에서 Muse Glimmer 30B나 Qwen4-35B-A3B 같은 로컬 모델로 작업할 때 이 목록에서 고른다. 두 모델은 글과 이미지를 읽고 글만 쓴다. 이 저장소에서 돌려 본 기록은 아직 없으니(2026-12-29) 한 번에 한 가지만 맡기고, 위 규칙과 검사로 결과를 확인한다.
+
+- `control/llmctl/app.py`의 모델 이름별 요청 전달에서 없는 이름과 꺼진 모델 처리 점검
+- `control/examples/new-model-vllm.yaml`을 바탕으로 새 모델 인스턴스 설정 초안 작성
+- `recommend-settings.sh`의 여유 메모리 경계 값을 `tests/recommend-settings-test.sh`에 추가
+- `targets/vllm-serve.sh`와 `docs/targets.md`의 환경 변수 이름과 기본값 대조
+- `control/llmctl/models.py`의 모델 폴더 찾기에서 깨진 파일과 중복 처리 점검
+- `control/web/app.js`의 시험 대화를 로컬 모델로 돌려 긴 답과 오류 표시 점검
+- `install-codex-config.sh`와 `install-opencode-config.sh`가 기존 설정을 덮어쓰는지 확인
+- 관리 화면 캡처에서 GPU 표와 로그 칸이 깨진 곳을 찾아 `control/web/style.css` 수정
+
+로컬 모델만으로 안 되는 일:
+
+- 실제 GPU에서 모델 켜기·끄기와 메모리 확인
+- 엔진 설치와 모델 내려받기
+<!-- local-model:end -->
