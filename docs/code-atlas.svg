@@ -1,86 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="1000" height="849" viewBox="0 0 1000 849" font-family="DejaVu Sans Mono, Noto Sans CJK KR, monospace"><title id="label">vllm-setting · 유지보수 점검</title><rect width="100%" height="100%" rx="12" fill="#f4f8fa"/>
-<text x="28" y="40" fill="#152f45" font-size="23" font-weight="650">vllm-setting</text>
-<text x="797" y="39" fill="#425e70" font-size="17" font-weight="450">Git / 22ff73470c</text>
-<path d="M28 60L972 60" stroke="#b8ccd5" stroke-width="1.8"/>
-<text x="28" y="94" fill="#05635d" font-size="16" font-weight="650">01</text>
-<text x="75" y="94" fill="#152f45" font-size="19" font-weight="650">입출력 관련 코드 위치</text>
-<rect x="28" y="111" width="226" height="96" rx="6" fill="#deeeef"/>
-<text x="40" y="136" fill="#05635d" font-size="15" font-weight="650">입력</text>
-<text x="40" y="164" fill="#152f45" font-size="17" font-weight="650">addEventListener</text>
-<text x="40" y="190" fill="#425e70" font-size="15" font-weight="450">app.js · L13</text>
-<rect x="267" y="111" width="226" height="96" rx="6" fill="#e2ebf4"/>
-<text x="279" y="136" fill="#05635d" font-size="15" font-weight="650">처리</text>
-<text x="279" y="164" fill="#152f45" font-size="17" font-weight="650">JSON.stringify</text>
-<text x="279" y="190" fill="#425e70" font-size="15" font-weight="450">app.js · L38</text>
-<rect x="506" y="111" width="226" height="96" rx="6" fill="#deeeef"/>
-<text x="518" y="136" fill="#05635d" font-size="15" font-weight="650">저장</text>
-<text x="518" y="164" fill="#152f45" font-size="17" font-weight="650">localStorage</text>
-<text x="518" y="190" fill="#425e70" font-size="15" font-weight="450">app.js · L22</text>
-<rect x="745" y="111" width="226" height="96" rx="6" fill="#e2ebf4"/>
-<text x="757" y="136" fill="#05635d" font-size="15" font-weight="650">출력</text>
-<text x="757" y="164" fill="#152f45" font-size="17" font-weight="650">textContent</text>
-<text x="757" y="190" fill="#425e70" font-size="15" font-weight="450">app.js · L14</text>
-<text x="28" y="244" fill="#05635d" font-size="16" font-weight="650">02</text>
-<text x="75" y="244" fill="#152f45" font-size="19" font-weight="650">주요 구문 순서   /   app.js  ·  start</text>
-<path d="M164 267L164 432" stroke="#05635d" stroke-width="1.8"/>
-<text x="43" y="288" fill="#425e70" font-size="16" font-weight="450">L525</text>
-<path d="M165 282L244 282" stroke="#05635d" stroke-width="1.8"/>
-<path d="M244 282l-9 -5v10Z" fill="#05635d"/>
-<text x="186" y="277" fill="#05635d" font-size="12" font-weight="450">호출</text>
-<text x="266" y="288" fill="#152f45" font-size="17" font-weight="650">api()</text>
-<text x="43" y="321" fill="#425e70" font-size="16" font-weight="450">L525</text>
-<path d="M165 315L244 315" stroke="#05635d" stroke-width="1.8"/>
-<path d="M244 315l-9 -5v10Z" fill="#05635d"/>
-<text x="186" y="310" fill="#05635d" font-size="12" font-weight="450">호출</text>
-<text x="266" y="321" fill="#152f45" font-size="17" font-weight="650">showLogin()</text>
-<text x="43" y="354" fill="#425e70" font-size="16" font-weight="450">L527</text>
-<path d="M165 348L244 348" stroke="#05635d" stroke-width="1.8"/>
-<path d="M244 348l-9 -5v10Z" fill="#05635d"/>
-<text x="186" y="343" fill="#05635d" font-size="12" font-weight="450">호출</text>
-<text x="266" y="354" fill="#152f45" font-size="17" font-weight="650">refresh()</text>
-<text x="43" y="387" fill="#425e70" font-size="16" font-weight="450">L528</text>
-<path d="M165 381L244 381" stroke="#05635d" stroke-width="1.8"/>
-<path d="M244 381l-9 -5v10Z" fill="#05635d"/>
-<text x="186" y="376" fill="#05635d" font-size="12" font-weight="450">호출</text>
-<text x="266" y="387" fill="#152f45" font-size="17" font-weight="650">clearInterval()</text>
-<text x="43" y="420" fill="#425e70" font-size="16" font-weight="450">L529</text>
-<path d="M165 414L244 414" stroke="#05635d" stroke-width="1.8"/>
-<path d="M244 414l-9 -5v10Z" fill="#05635d"/>
-<text x="186" y="409" fill="#05635d" font-size="12" font-weight="450">호출</text>
-<text x="266" y="420" fill="#152f45" font-size="17" font-weight="650">setInterval()</text>
-<path d="M28 450L972 450" stroke="#b8ccd5" stroke-width="1.8"/>
-<text x="28" y="484" fill="#05635d" font-size="16" font-weight="650">03</text>
-<text x="75" y="484" fill="#152f45" font-size="19" font-weight="650">변경할 파일과 이를 참조하는 파일</text>
-<rect x="28" y="533" width="361" height="50" rx="6" fill="#152f45"/>
-<text x="42" y="564" fill="white" font-size="17" font-weight="650">control/llmctl/settings.py</text>
-<path d="M389 558L414 558" stroke="#05635d" stroke-width="1.8"/>
-<path d="M414 558L414 522" stroke="#05635d" stroke-width="1.8"/>
-<path d="M414 522L535 522" stroke="#05635d" stroke-width="1.8"/>
-<path d="M535 522l-9 -5v10Z" fill="#05635d"/>
-<text x="552" y="527" fill="#152f45" font-size="16" font-weight="450">control/llmctl/app.py</text>
-<path d="M389 558L414 558" stroke="#05635d" stroke-width="1.8"/>
-<path d="M414 558L414 558" stroke="#05635d" stroke-width="1.8"/>
-<path d="M414 558L535 558" stroke="#05635d" stroke-width="1.8"/>
-<path d="M535 558l-9 -5v10Z" fill="#05635d"/>
-<text x="552" y="563" fill="#152f45" font-size="16" font-weight="450">control/llmctl/cli.py</text>
-<path d="M389 558L414 558" stroke="#05635d" stroke-width="1.8"/>
-<path d="M414 558L414 594" stroke="#05635d" stroke-width="1.8"/>
-<path d="M414 594L535 594" stroke="#05635d" stroke-width="1.8"/>
-<path d="M535 594l-9 -5v10Z" fill="#05635d"/>
-<text x="552" y="599" fill="#152f45" font-size="16" font-weight="450">control/llmctl/envs.py</text>
-<text x="428" y="511" fill="#05635d" font-size="14" font-weight="450">영향 후보</text>
-<text x="28" y="655" fill="#05635d" font-size="16" font-weight="650">07</text>
-<text x="75" y="655" fill="#152f45" font-size="19" font-weight="650">빌드와 실행 설정 발췌</text>
-<text x="52" y="686" fill="#425e70" font-size="16" font-weight="450">control/pyproject.toml · L1</text>
-<text x="575" y="686" fill="#05635d" font-size="16" font-weight="650">pyproject.toml</text>
-<path d="M28 724L972 724" stroke="#b8ccd5" stroke-width="1.8"/>
-<text x="32" y="756" fill="#425e70" font-size="16" font-weight="450">테스트 후보</text>
-<text x="32" y="790" fill="#152f45" font-size="24" font-weight="650">7</text>
-<text x="270" y="756" fill="#425e70" font-size="16" font-weight="450">순환 그룹</text>
-<text x="270" y="790" fill="#152f45" font-size="24" font-weight="650">0</text>
-<text x="508" y="756" fill="#425e70" font-size="16" font-weight="450">동일 파일 그룹</text>
-<text x="508" y="790" fill="#152f45" font-size="24" font-weight="650">0</text>
-<text x="746" y="756" fill="#425e70" font-size="16" font-weight="450">80줄 초과 함수</text>
-<text x="746" y="790" fill="#a44019" font-size="24" font-weight="650">1</text>
-<text x="30" y="825" fill="#425e70" font-size="16" font-weight="450">정적 분석 발췌 · 호출 순서는 분기, 비동기 실행과 중첩 호출에 따라 달라질 수 있습니다.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="861" viewBox="0 0 960 861" role="img" aria-labelledby="title desc">
+<title id="title">vllm-setting · 소스에서 확인한 구조</title>
+<desc id="desc">control/web/app.js · start · api L525, showLogin L525, refresh L527, clearInterval L528, setInterval L529 | 입력 · addEventListener · control/web/app.js:13 | 통신 · fetch · control/web/app.js:35 | 서버 · FastAPI · control/llmctl/app.py:12 | 저장 · localStorage · control/web/app.js:22 | 출력 · textContent · control/web/app.js:14 | 화면 · document.querySelector · control/web/app.js:493 | control/llmctl/settings.py · 6 | control/llmctl/__init__.py · 3 | control/llmctl/app.py · 2 | control/llmctl/probe.py · 2</desc>
+<rect width="960" height="861" fill="#f7fafc"/>
+<text x="25" y="106" font-family="DejaVu Sans,Noto Sans CJK KR,Apple SD Gothic Neo,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#112b41">소스에 적힌 순서</text>
+<text x="934" y="106" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="400" text-anchor="end" fill="#435d70">control/web/app.js:524</text>
+<rect x="24" y="125" width="302" height="221" rx="10" fill="#112b41" stroke="none"/>
+<text x="42" y="241" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="19" font-weight="700" text-anchor="start" fill="#ffffff">start</text>
+<path d="M326 235H359" fill="none" stroke="#1557a2" stroke-width="2" stroke-linejoin="round"/>
+<rect x="353" y="143" width="12" height="12" rx="6" fill="#1557a2" stroke="none"/>
+<rect x="378" y="131" width="558" height="37" rx="6" fill="#e4eff9" stroke="none"/>
+<text x="395" y="155" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="700" text-anchor="start" fill="#1557a2">L525</text>
+<text x="490" y="155" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">api</text>
+<path d="M359 149V192" fill="none" stroke="#1557a2" stroke-width="2" stroke-linejoin="round"/>
+<rect x="353" y="186" width="12" height="12" rx="6" fill="#1557a2" stroke="none"/>
+<rect x="378" y="174" width="558" height="37" rx="6" fill="#ffffff" stroke="none"/>
+<text x="395" y="198" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="700" text-anchor="start" fill="#1557a2">L525</text>
+<text x="490" y="198" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">showLogin</text>
+<path d="M359 192V235" fill="none" stroke="#1557a2" stroke-width="2" stroke-linejoin="round"/>
+<rect x="353" y="229" width="12" height="12" rx="6" fill="#1557a2" stroke="none"/>
+<rect x="378" y="217" width="558" height="37" rx="6" fill="#e4eff9" stroke="none"/>
+<text x="395" y="241" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="700" text-anchor="start" fill="#1557a2">L527</text>
+<text x="490" y="241" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">refresh</text>
+<path d="M359 235V278" fill="none" stroke="#1557a2" stroke-width="2" stroke-linejoin="round"/>
+<rect x="353" y="272" width="12" height="12" rx="6" fill="#1557a2" stroke="none"/>
+<rect x="378" y="260" width="558" height="37" rx="6" fill="#ffffff" stroke="none"/>
+<text x="395" y="284" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="700" text-anchor="start" fill="#1557a2">L528</text>
+<text x="490" y="284" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">clearInterval</text>
+<path d="M359 278V321" fill="none" stroke="#1557a2" stroke-width="2" stroke-linejoin="round"/>
+<rect x="353" y="315" width="12" height="12" rx="6" fill="#1557a2" stroke="none"/>
+<rect x="378" y="303" width="558" height="37" rx="6" fill="#e4eff9" stroke="none"/>
+<text x="395" y="327" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="700" text-anchor="start" fill="#1557a2">L529</text>
+<text x="490" y="327" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">setInterval</text>
+<text x="25" y="386" font-family="DejaVu Sans,Noto Sans CJK KR,Apple SD Gothic Neo,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#112b41">기능별 코드 위치</text>
+<rect x="24" y="405" width="450" height="70" rx="10" fill="#ffffff" stroke="#c7d6e0"/>
+<rect x="24" y="405" width="110" height="70" rx="10" fill="#daefe9" stroke="none"/>
+<text x="79" y="446" font-family="DejaVu Sans,Noto Sans CJK KR,Apple SD Gothic Neo,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#006858">입력</text>
+<text x="150" y="432" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">addEventListener</text>
+<text x="150" y="456" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="15" font-weight="400" text-anchor="start" fill="#435d70">control/web/app.js:13</text>
+<rect x="486" y="405" width="450" height="70" rx="10" fill="#ffffff" stroke="#c7d6e0"/>
+<rect x="486" y="405" width="110" height="70" rx="10" fill="#daefe9" stroke="none"/>
+<text x="541" y="446" font-family="DejaVu Sans,Noto Sans CJK KR,Apple SD Gothic Neo,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#006858">통신</text>
+<text x="612" y="432" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">fetch</text>
+<text x="612" y="456" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="15" font-weight="400" text-anchor="start" fill="#435d70">control/web/app.js:35</text>
+<rect x="24" y="484" width="450" height="70" rx="10" fill="#ffffff" stroke="#c7d6e0"/>
+<rect x="24" y="484" width="110" height="70" rx="10" fill="#daefe9" stroke="none"/>
+<text x="79" y="525" font-family="DejaVu Sans,Noto Sans CJK KR,Apple SD Gothic Neo,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#006858">서버</text>
+<text x="150" y="511" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">FastAPI</text>
+<text x="150" y="535" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="15" font-weight="400" text-anchor="start" fill="#435d70">control/llmctl/app.py:12</text>
+<rect x="486" y="484" width="450" height="70" rx="10" fill="#ffffff" stroke="#c7d6e0"/>
+<rect x="486" y="484" width="110" height="70" rx="10" fill="#daefe9" stroke="none"/>
+<text x="541" y="525" font-family="DejaVu Sans,Noto Sans CJK KR,Apple SD Gothic Neo,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#006858">저장</text>
+<text x="612" y="511" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">localStorage</text>
+<text x="612" y="535" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="15" font-weight="400" text-anchor="start" fill="#435d70">control/web/app.js:22</text>
+<rect x="24" y="563" width="450" height="70" rx="10" fill="#ffffff" stroke="#c7d6e0"/>
+<rect x="24" y="563" width="110" height="70" rx="10" fill="#daefe9" stroke="none"/>
+<text x="79" y="604" font-family="DejaVu Sans,Noto Sans CJK KR,Apple SD Gothic Neo,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#006858">출력</text>
+<text x="150" y="590" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">textContent</text>
+<text x="150" y="614" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="15" font-weight="400" text-anchor="start" fill="#435d70">control/web/app.js:14</text>
+<rect x="486" y="563" width="450" height="70" rx="10" fill="#ffffff" stroke="#c7d6e0"/>
+<rect x="486" y="563" width="110" height="70" rx="10" fill="#daefe9" stroke="none"/>
+<text x="541" y="604" font-family="DejaVu Sans,Noto Sans CJK KR,Apple SD Gothic Neo,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#006858">화면</text>
+<text x="612" y="590" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#112b41">document.querySelector</text>
+<text x="612" y="614" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="15" font-weight="400" text-anchor="start" fill="#435d70">control/web/app.js:493</text>
+<text x="25" y="674" font-family="DejaVu Sans,Noto Sans CJK KR,Apple SD Gothic Neo,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#112b41">이 파일을 직접 참조하는 파일 수</text>
+<text x="25" y="712" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="700" text-anchor="start" fill="#112b41">control/llmctl/settings.py</text>
+<rect x="492" y="696" width="377" height="17" rx="4" fill="#e0e8ee" stroke="none"/>
+<rect x="492" y="696" width="377" height="17" rx="4" fill="#1557a2" stroke="none"/>
+<text x="932" y="712" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="end" fill="#1557a2">6</text>
+<text x="25" y="749" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="700" text-anchor="start" fill="#112b41">control/llmctl/__init__.py</text>
+<rect x="492" y="733" width="377" height="17" rx="4" fill="#e0e8ee" stroke="none"/>
+<rect x="492" y="733" width="188" height="17" rx="4" fill="#1557a2" stroke="none"/>
+<text x="932" y="749" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="end" fill="#1557a2">3</text>
+<text x="25" y="786" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="700" text-anchor="start" fill="#112b41">control/llmctl/app.py</text>
+<rect x="492" y="770" width="377" height="17" rx="4" fill="#e0e8ee" stroke="none"/>
+<rect x="492" y="770" width="126" height="17" rx="4" fill="#1557a2" stroke="none"/>
+<text x="932" y="786" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="end" fill="#1557a2">2</text>
+<text x="25" y="823" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="700" text-anchor="start" fill="#112b41">control/llmctl/probe.py</text>
+<rect x="492" y="807" width="377" height="17" rx="4" fill="#e0e8ee" stroke="none"/>
+<rect x="492" y="807" width="126" height="17" rx="4" fill="#1557a2" stroke="none"/>
+<text x="932" y="823" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="end" fill="#1557a2">2</text>
+<rect x="0" y="0" width="960" height="67" rx="0" fill="#112b41" stroke="none"/>
+<rect x="23" y="19" width="5" height="29" rx="2" fill="#4bd6c7" stroke="none"/>
+<text x="42" y="42" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="23" font-weight="700" text-anchor="start" fill="#ffffff">vllm-setting</text>
+<text x="935" y="41" font-family="DejaVu Sans,Noto Sans CJK KR,Apple SD Gothic Neo,sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#ddf7f4">소스에서 확인한 구조</text>
+<path d="M24 846H936" fill="none" stroke="#c7d6e0" stroke-width="1" stroke-linejoin="round"/>
 </svg>

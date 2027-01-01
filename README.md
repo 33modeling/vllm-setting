@@ -5,33 +5,33 @@
 로컬 GPU에서 Qwen 계열 LLM을 OpenAI 호환 API로 서빙하고, Codex CLI·Claude Code 같은 코딩 에이전트를 연결하기 위한 셸 스크립트 + 환경 프로필 모음입니다.
 
 <!-- code-structure:begin -->
-## 코드 구조
+## 아키텍처
 
 [**데이터 흐름 · 변경 영향 · 테스트 · 유지보수 보기 →**](./docs/code-atlas.md)
 
-![vllm-setting · 코드 구조](./docs/code-structure.svg)
+![vllm-setting · 아키텍처](./docs/code-structure.svg)
 
-[원본 SVG](./docs/code-structure.svg) · [분석 기준 `22ff73470c`](https://github.com/33modeling/vllm-setting/tree/22ff73470c7e3336bbff1396d16718b87521e9dc)
+[원본 SVG](./docs/code-structure.svg) · [분석 기준 `85a61569e1`](https://github.com/33modeling/vllm-setting/tree/85a61569e1c1151ab8791da4ae9426a082e0cfaa)
 
 <details>
 <summary>그림에 표시한 경로와 근거</summary>
 
-- [`control/llmctl/app.py`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py)
-  - [L16](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L16) 가져옴 → [`control/llmctl/envs.py`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/envs.py)
-  - [L16](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L16) 가져옴 → [`control/llmctl/instances.py`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/instances.py)
-  - [L17](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L17) 가져옴 → [`control/llmctl/manager.py`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/manager.py)
-- [`control/llmctl/__main__.py`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/__main__.py)
-  - [L1](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/__main__.py#L1) 가져옴 → [`control/llmctl/app.py`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py)
-- [`control/llmctl/cli.py`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/cli.py)
-  - [L7](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/cli.py#L7) 가져옴 → [`control/llmctl/settings.py`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/settings.py)
-- [`control/llmctl/app.py:205`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L205) · [`model_list`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L205)
-  - [L207](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L207) 호출식 → [`base_info`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L188)
-  - [L208](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L208) 호출식 → [`model_key`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L22)
-  - [L214](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L214) 호출식 → [`classify`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py#L195)
+- [`control/llmctl/app.py`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py)
+  - [L16](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L16) 가져옴 → [`control/llmctl/envs.py`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/envs.py)
+  - [L16](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L16) 가져옴 → [`control/llmctl/instances.py`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/instances.py)
+  - [L17](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L17) 가져옴 → [`control/llmctl/manager.py`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/manager.py)
+- [`control/llmctl/__main__.py`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/__main__.py)
+  - [L1](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/__main__.py#L1) 가져옴 → [`control/llmctl/app.py`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py)
+- [`control/llmctl/cli.py`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/cli.py)
+  - [L7](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/cli.py#L7) 가져옴 → [`control/llmctl/settings.py`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/settings.py)
+- [`control/llmctl/app.py:205`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L205) · [`model_list`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L205)
+  - [L207](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L207) 호출식 → [`base_info`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L188)
+  - [L208](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L208) 호출식 → [`model_key`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L22)
+  - [L214](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L214) 호출식 → [`classify`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py#L195)
 
 같이 읽을 테스트
 
-- [`control/tests/test_offline.py:8`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/tests/test_offline.py#L8) → [`control/llmctl/app.py`](https://github.com/33modeling/vllm-setting/blob/22ff73470c7e3336bbff1396d16718b87521e9dc/control/llmctl/app.py)
+- [`control/tests/test_offline.py:8`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/tests/test_offline.py#L8) → [`control/llmctl/app.py`](https://github.com/33modeling/vllm-setting/blob/85a61569e1c1151ab8791da4ae9426a082e0cfaa/control/llmctl/app.py)
 
 [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [docs/CODE.md](./docs/CODE.md)
 
